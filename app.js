@@ -34,6 +34,9 @@
   let draft = { pal: '', loose: '', list: [] };
   const resetDraft = () => { draft = { pal: '', loose: '', list: [] }; };
   const sum = (a) => a.reduce((x, y) => x + y, 0);
+  function hasDraftInput() {
+    return draft.pal !== '' || draft.loose !== '' || draft.list.length > 0;
+  }
   function draftTotal() {
     const pz = palletOf(state.selected);
     const loose = sum(draft.list) + (parseInt(draft.loose) || 0);
@@ -128,11 +131,11 @@
     if (t) t.innerHTML = pz > 0
       ? `Total: <b>${tot} pz</b> = ${parseInt(draft.pal) || 0}×${pz} + ${lsum}`
       : `Total: <b>${tot} pz</b>`;
-    $('#btn-save').disabled = tot <= 0;
+    $('#btn-save').disabled = !(tot > 0 || (tot === 0 && hasDraftInput()));
   }
   function items() {
     const order = names();
-    return Object.entries(state.caps).filter(([, q]) => q > 0).map(([name, qty]) => ({ name, qty })).sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+    return Object.entries(state.caps).filter(([, q]) => q >= 0).map(([name, qty]) => ({ name, qty })).sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
   }
   function renderTable() {
     const rows = items();
@@ -159,7 +162,7 @@
   }
   function saveDraft() {
     const tot = draftTotal();
-    if (tot <= 0) return false;
+    if (tot < 0 || (tot === 0 && !hasDraftInput())) return false;
     state.caps[state.selected] = tot;
     resetDraft(); persist(); renderEntry(); renderTable();
     return true;
@@ -281,12 +284,12 @@
         if (it.name === state.selected) renderEntry();
         return ok(`${it.name}: 1 tarima = ${it.pz} pz`);
       case 'delete':
-        if (!(state.caps[it.name] > 0)) return err(`${it.name} no tiene captura`);
+        if (!(it.name in state.caps)) return err(`${it.name} no tiene captura`);
         delete state.caps[it.name]; persist(); renderTable();
         return ok(`Borrado: ${it.name}`);
       case 'query': {
         const q = state.caps[it.name];
-        return toast(q > 0 ? `${it.name}: ${q} pz` : `${it.name}: sin captura`, null, heard);
+        return toast(q !== undefined ? `${it.name}: ${q} pz` : `${it.name}: sin captura`, null, heard);
       }
       case 'queryAll': {
         const r = items();
@@ -300,7 +303,7 @@
         }
         const loose = sum(it.loose) + (it.half ? Math.round(pz / 2) : 0);
         const total = it.pallets * pz + loose;
-        if (total <= 0) return err('Cantidad en cero');
+        if (total < 0 || (total === 0 && !it.loose.length)) return err('Cantidad en cero');
         const prev = state.caps[it.name] || 0;
         const final = it.add ? prev + total : total;
         state.caps[it.name] = final;
