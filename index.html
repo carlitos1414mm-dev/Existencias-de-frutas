@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Existencias de Frutas</title>
+<meta name="theme-color" content="#0c121d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Frutas">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="top">
+    <h1>Existencia de Frutas</h1>
+    <div class="clock">
+      <div id="date" class="date"></div>
+      <div id="time" class="time"></div>
+    </div>
+  </header>
+
+  <!-- VOZ -->
+  <section class="card" id="voice">
+    <div class="row">
+      <input id="cmd" class="field" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dicta o escribe: mango 3 tarimas y 20 piezas" enterkeyhint="send">
+      <button id="btn-send" class="btn small">Enviar</button>
+    </div>
+    <div class="row between mt">
+      <button id="btn-mic" class="btn mic">🎤 Hablar</button>
+      <label class="sw"><input type="checkbox" id="cont"><span class="knob"></span><span class="swl">Continuo</span></label>
+      <button id="btn-help" class="btn small">Comandos</button>
+    </div>
+  </section>
+
+  <!-- CAPTURA -->
+  <section class="card" id="capture">
+    <div class="row">
+      <input id="search" class="field" type="search" placeholder="Buscar..." autocomplete="off">
+      <button id="btn-new" class="btn small nowrap">+ Nueva fruta</button>
+    </div>
+    <select id="sel" class="field mt"></select>
+    <div id="chips" class="chips"></div>
+    <div class="sep"></div>
+    <div id="entry"></div>
+    <div class="row mt actions">
+      <button id="btn-save" class="btn save">Guardar</button>
+      <button id="btn-clear" class="btn">Limpiar</button>
+    </div>
+  </section>
+
+  <!-- TABLA -->
+  <section class="sheet" id="sheet">
+    <div class="sh-date" id="sh-date"></div>
+    <div class="sh-title">EXISTENCIAS DE FRUTAS</div>
+    <div class="sh-head"><div>DESCRIPCION</div><div class="r">CANTIDAD</div></div>
+    <div id="rows"></div>
+  </section>
+
+  <section class="exports">
+    <button id="btn-txt" class="btn">TXT</button>
+    <button id="btn-img" class="btn">📸 Imagen</button>
+    <button id="btn-day" class="btn danger">Limpiar día</button>
+  </section>
+</div>
+
+<button id="fab" class="fab" aria-label="Hablar">🎤</button>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- MODALES -->
+<div class="overlay" id="m-clear"><div class="modal">
+  <div class="mt1">¿Limpiar día?</div>
+  <div class="mm">Se borrarán todas las capturas del día. (Por voz: di "confirmar" o "cancelar")</div>
+  <div class="grid2 mt">
+    <button class="btn" data-close>Cancelar</button>
+    <button class="btn red" id="clear-ok">Borrar</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="m-edit"><div class="modal">
+  <div class="mt1" id="edit-name"></div>
+  <div class="mm">Piezas por tarima</div>
+  <input id="edit-pz" class="field mt" type="number" inputmode="numeric" placeholder="42">
+  <div class="grid2 mt">
+    <button class="btn" data-close>Cancelar</button>
+    <button class="btn white" id="edit-ok">Guardar</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="m-new"><div class="modal">
+  <div class="mt1">Nueva fruta</div>
+  <label class="lbl mt">Descripción
+    <input id="new-name" class="field up" type="text" placeholder="EJ: LIMON KG" autocomplete="off">
+  </label>
+  <label class="toggle mt"><span>¿Lleva tarima?</span><input type="checkbox" id="new-has"><span class="knob"></span></label>
+  <label class="lbl mt" id="new-pz-wrap" hidden>Piezas por tarima
+    <input id="new-pz" class="field" type="number" inputmode="numeric" placeholder="42">
+  </label>
+  <div class="grid2 mt">
+    <button class="btn" data-close>Cancelar</button>
+    <button class="btn white" id="new-ok">Agregar</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="m-help"><div class="modal wide">
+  <div class="mt1">Comandos de voz</div>
+  <div class="help">
+    <p><b>Capturar</b> (reemplaza lo guardado)</p>
+    <ul>
+      <li>"Mango 3 tarimas y 20 piezas"</li>
+      <li>"Uva blanca cinco tarimas"</li>
+      <li>"Piña 45 piezas"</li>
+      <li>"Plátano 3 tarimas más 12 más 8"</li>
+      <li>"Papa media tarima y 10"</li>
+      <li>"Agrega 12 a tomate" (suma a lo que ya hay)</li>
+      <li>Solo la fruta ("fresa") la selecciona; luego "3 tarimas y 20" captura en ella</li>
+    </ul>
+    <p><b>Administrar</b></p>
+    <ul>
+      <li>"Borra sandía"</li>
+      <li>"Cuánto hay de mango" / "Dime todo"</li>
+      <li>"La tarima de uva roja es 50"</li>
+      <li>"Nueva fruta limón 40 por tarima"</li>
+      <li>"Selecciona cebolla" · "Guardar" · "Limpiar"</li>
+      <li>"Exportar imagen" · "Exportar texto"</li>
+      <li>"Limpiar día" → "Confirmar" o "Cancelar"</li>
+    </ul>
+    <p class="note">Números en dígitos o palabras ("treinta y cinco"). Los mismos comandos funcionan escritos o con el micrófono del teclado.</p>
+  </div>
+  <div class="mt"><button class="btn white full" data-close>Cerrar</button></div>
+</div></div>
+
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
