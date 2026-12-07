@@ -45,3 +45,17 @@ la app pregunta cuál. También puedes escribir los comandos en el cuadro de arr
 ## Actualizar la app
 Al cambiar archivos, sube también `sw.js` con otro número en `const CACHE = 'frutas-v2'`
 para que los teléfonos descarguen la versión nueva.
+
+## v3 — Fill Rate (nuevo, diciembre 2026)
+
+Nueva pestaña **Fill Rate** arriba de la app (la de Existencias queda igual, sin perder capturas).
+
+1. **Escanear hoja:** botón "📸 Escanear hoja" (cámara o galería). Si la foto sale de lado, botón "↻ Girar foto" (0°/90°/180°/270°) antes de leerla. El lector OCR (Tesseract.js, español + inglés) se carga desde internet solo la primera vez que se escanea; la app por lo demás sigue siendo offline. Foto derecha, con buena luz y la hoja completa.
+2. La hoja siempre tiene el mismo formato y se lee **desde el Código en adelante**: código, descripción, departamento, PED EN PZ, SURT EN PZ, PED EN CJ, SURT EN CJ y Fill Rate. Se ignora fecha, folio y tienda. Fill Rate = SURT EN PZ / PED EN PZ × 100 (se verifica también con cajas). Las filas que no cuadran con lo impreso o a las que les faltan números quedan marcadas para revisar, no se borran en silencio.
+3. **Varias hojas:** tras leer una hoja aparecen dos botones: "➕ Agregar otra hoja" (escanea otra y se suma al mismo reporte; si un código se repite, queda el último) o "✅ Listo" (termina y muestra la tabla).
+4. **Tabla dinámica:** una sola tabla con todo lo escaneado, para ya no buscar entre hojas lo que trae cada tarima. Buscador por nombre o código, y orden: peor fill rate primero (por defecto), por nombre (A–Z), mejor fill rate primero, o por **pedido en piezas de mayor a menor** (con opción de invertirlo a menor a mayor). Verde 100%, ámbar 90–99%, rojo menos de 90%. Toca una fila para corregir cualquier dato; el fill rate se recalcula solo. Resumen arriba: productos, pedido y surtido total en PZ, fill rate general y cuántos están por debajo de 100% (con los peores).
+5. El reporte se guarda en el teléfono (localStorage `existencias_frutas_fillrate_v1`). Botones TXT, Imagen y Limpiar reporte. Botón "Probar con datos de ejemplo" carga 9 filas reales de la hoja del 06-12-2026 (una al 80% para ver el color rojo).
+
+## Actualizar la app (v3)
+Al cambiar archivos, sube también `sw.js` con otro número en `const CACHE = 'frutas-v3'`
+para que los teléfonos descarguen la versión nueva. Archivos nuevos en v3: `fillrate.js`.

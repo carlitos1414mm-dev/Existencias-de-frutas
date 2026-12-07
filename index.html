@@ -25,6 +25,15 @@
     </div>
   </header>
 
+  <!-- MENÚ: Existencias | Fill Rate -->
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button id="tab-existencias" class="tab act" role="tab" aria-selected="true">Existencias</button>
+    <button id="tab-fillrate" class="tab" role="tab" aria-selected="false">Fill Rate</button>
+  </nav>
+
+  <!-- ============ VISTA: EXISTENCIAS (sin cambios) ============ -->
+  <div id="view-existencias">
+
   <!-- VOZ -->
   <section class="card" id="voice">
     <div class="row">
@@ -67,6 +76,75 @@
     <button id="btn-img" class="btn">📸 Imagen</button>
     <button id="btn-day" class="btn danger">Limpiar día</button>
   </section>
+  </div><!-- /view-existencias -->
+
+  <!-- ============ VISTA: FILL RATE ============ -->
+  <div id="view-fillrate" hidden>
+
+    <!-- PASO 1: ESCANEAR -->
+    <section class="card" id="fr-scan">
+      <div class="mt1">Escanear hoja de Fill Rate</div>
+      <p class="mm">Toma la foto derecha, con buena luz y la hoja completa. La hoja siempre tiene el mismo formato: se lee desde el <b>Código</b> en adelante (código, descripción, departamento, pedido y surtido en piezas y en cajas, fill rate).</p>
+      <p class="mm">El escaneo (OCR) necesita internet la primera vez para cargar el lector; después la app sigue funcionando como siempre. Si son varias hojas, se escanean una por una y se juntan en un solo reporte.</p>
+      <div class="row mt">
+        <button id="fr-btn-scan" class="btn save" style="flex:1">📸 Escanear hoja</button>
+        <button id="fr-btn-sample" class="btn small">Probar con datos de ejemplo</button>
+      </div>
+      <input id="fr-file" type="file" accept="image/*" capture="environment" hidden>
+      <div id="fr-preview-wrap" class="mt" hidden>
+        <div class="fr-preview-box"><img id="fr-preview" alt="Foto de la hoja"></div>
+        <div class="row mt">
+          <button id="fr-rotate" class="btn small" style="flex:1">↻ Girar foto</button>
+          <button id="fr-btn-ocr" class="btn save" style="flex:2">Leer esta hoja</button>
+        </div>
+        <div id="fr-progress" class="mm mt" hidden></div>
+        <div class="fr-bar" hidden><div id="fr-bar-fill"></div></div>
+      </div>
+      <div id="fr-ocr-msg" class="mm mt" hidden></div>
+    </section>
+
+    <!-- PASO 2: REVISIÓN DE LA HOJA LEÍDA -->
+    <section class="card" id="fr-review" hidden>
+      <div class="mt1">Hoja leída — revisa antes de seguir</div>
+      <div id="fr-review-summary" class="mm mt"></div>
+      <div id="fr-review-list" class="mt"></div>
+      <div class="grid2 mt">
+        <button id="fr-btn-more" class="btn">➕ Agregar otra hoja</button>
+        <button id="fr-btn-done" class="btn save">✅ Listo</button>
+      </div>
+      <div class="row mt"><button id="fr-btn-discard" class="btn small danger" style="flex:1">Descartar esta hoja</button></div>
+      <p class="mm mt">Si algún número salió mal, tócalo y corrígelo aquí mismo. Las filas marcadas en amarillo necesitan revisión.</p>
+    </section>
+
+    <!-- PASO 3: TABLA DINÁMICA -->
+    <section id="fr-table-sec" hidden>
+      <div class="fr-summary" id="fr-summary"></div>
+      <div class="card">
+        <div class="row">
+          <input id="fr-filter" class="field" type="search" placeholder="Filtrar por nombre o código…  ej: chile" autocomplete="off">
+        </div>
+        <div class="row mt">
+          <select id="fr-sort" class="field">
+            <option value="worst">Orden: peor fill rate primero</option>
+            <option value="name">Orden: por nombre (A–Z)</option>
+            <option value="best">Orden: mejor fill rate primero</option>
+            <option value="pedDesc">Orden: pedido en piezas, mayor a menor</option>
+            <option value="pedAsc">Orden: pedido en piezas, menor a mayor</option>
+          </select>
+        </div>
+        <div class="mm mt">Toca una fila para corregir cualquier dato. El fill rate se recalcula solo.</div>
+      </div>
+      <div id="fr-rows"></div>
+      <div id="fr-empty" class="card mm" hidden>Sin filas todavía. Escanea una hoja o prueba con los datos de ejemplo.</div>
+      <section class="exports">
+        <button id="fr-btn-txt" class="btn">TXT</button>
+        <button id="fr-btn-img" class="btn">📸 Imagen</button>
+        <button id="fr-btn-clear" class="btn danger">Limpiar reporte</button>
+      </section>
+      <p class="mm">Así ya no buscas entre hojas lo que trae cada tarima: todo queda en una sola tabla que se puede filtrar por producto.</p>
+    </section>
+  </div><!-- /view-fillrate -->
+
 </div>
 
 <button id="fab" class="fab" aria-label="Hablar">🎤</button>
@@ -135,7 +213,37 @@
   <div class="mt"><button class="btn white full" data-close>Cerrar</button></div>
 </div></div>
 
+<!-- MODAL: editar fila de Fill Rate -->
+<div class="overlay" id="m-fr-edit"><div class="modal">
+  <div class="mt1">Editar producto</div>
+  <label class="lbl mt">Código<input id="fr-edit-code" class="field" type="text" inputmode="numeric" autocomplete="off"></label>
+  <label class="lbl mt">Descripción<input id="fr-edit-desc" class="field" type="text" autocomplete="off"></label>
+  <label class="lbl mt">Departamento<input id="fr-edit-dept" class="field" type="text" autocomplete="off"></label>
+  <div class="grid2 mt">
+    <label class="lbl">Ped. en PZ<input id="fr-edit-pedpz" class="field" type="number" inputmode="decimal"></label>
+    <label class="lbl">Surt. en PZ<input id="fr-edit-surtpz" class="field" type="number" inputmode="decimal"></label>
+    <label class="lbl">Ped. en CJ<input id="fr-edit-pedcj" class="field" type="number" inputmode="decimal"></label>
+    <label class="lbl">Surt. en CJ<input id="fr-edit-surtcj" class="field" type="number" inputmode="decimal"></label>
+  </div>
+  <div id="fr-edit-fill" class="mm mt"></div>
+  <div class="grid2 mt">
+    <button class="btn" data-close>Cancelar</button>
+    <button class="btn white" id="fr-edit-ok">Guardar</button>
+  </div>
+</div></div>
+
+<!-- MODAL: limpiar reporte de Fill Rate -->
+<div class="overlay" id="m-fr-clear"><div class="modal">
+  <div class="mt1">¿Limpiar reporte?</div>
+  <div class="mm">Se borrarán todas las filas del reporte de Fill Rate guardadas en el teléfono.</div>
+  <div class="grid2 mt">
+    <button class="btn" data-close>Cancelar</button>
+    <button class="btn red" id="fr-clear-ok">Borrar</button>
+  </div>
+</div></div>
+
 <script src="parser.js"></script>
 <script src="app.js"></script>
+<script src="fillrate.js"></script>
 </body>
 </html>
