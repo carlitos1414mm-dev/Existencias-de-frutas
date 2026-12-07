@@ -1,5 +1,5 @@
-const CACHE = 'frutas-v3';
-const ASSETS = ['./', './index.html', './styles.css', './parser.js', './app.js', './fillrate.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+const CACHE = 'frutas-v3-3';
+const ASSETS = ['./', './index.html', './styles.css', './parser.js', './app.js', './fillrate.js', './gallo-sprite.png', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
