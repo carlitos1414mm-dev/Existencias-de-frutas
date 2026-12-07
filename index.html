@@ -15,13 +15,15 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<!-- Splash de inicio: UNA LÍNEA horizontal a mitad de pantalla; la gallina
-     negra (planilla de 12 cuadros, gallo-sprite.png) camina SOBRE la línea de
-     izquierda a derecha y va dejando escrito detrás el mensaje, que queda
-     legible sobre la línea y el gallo termina al extremo derecho.
+<!-- Splash de inicio: fondo BLANCO y letras doradas (v3.4: el gallo negro
+     se perdía en el fondo azul marino). UNA LÍNEA horizontal a mitad de
+     pantalla; la gallina negra (planilla de 12 cuadros, gallo-sprite.png)
+     camina SOBRE la línea de izquierda a derecha y va dejando escrito
+     detrás el mensaje, que queda legible sobre la línea y el gallo
+     termina al extremo derecho.
      No bloquea la app: se quita solo (~3 s), se salta con un toque, y si
      algo falla (CSS o JS) la app abre normal. Solo aparece al cargar. -->
-<div id="splash" style="position:fixed;inset:0;background:#0c121d;z-index:100;" aria-hidden="true">
+<div id="splash" style="position:fixed;inset:0;background:#ffffff;z-index:100;" aria-hidden="true">
   <div class="splash-line"></div>
   <div id="splash-text">Que no se te duerma el gallo</div>
   <div id="splash-gallo"><span class="gallo-shadow"></span><span class="gallo-sprite"></span></div>

@@ -59,5 +59,8 @@ Nueva pestaña **Fill Rate** arriba de la app (la de Existencias queda igual, si
 7. **Splash del gallo (v3.3):** al abrir la app hay UNA LÍNEA horizontal a mitad de pantalla, de extremo a extremo. La gallina negra camina SOBRE la línea, de izquierda a derecha (~2.6 s), y va dejando escrito detrás el mensaje "Que no se te duerma el gallo" (la palabra "gallo" en dorado): cada letra aparece cuando la cabeza del gallo la alcanza, y al final el mensaje queda legible sobre la línea y el gallo termina parado al extremo derecho. La gallina es la de la planilla de 12 cuadros que mandó Carlos (`gallo-sprite.png`: 12 frames, fondo transparente, sin la franja de la marca de agua), animada por pasos con CSS (`steps(12)`). Dura unos 3 s y se quita solo; tocar la pantalla lo salta de inmediato. Solo aparece al cargar la app, no al cambiar de pestaña. Si algo falla, la app abre normal (el splash se esconde por CSS y por temporizador).
 
 ## Actualizar la app (v3)
-Al cambiar archivos, sube también `sw.js` con otro número en `const CACHE = 'frutas-v3-3'`
+Al cambiar archivos, sube también `sw.js` con otro número en `const CACHE = 'frutas-v3-4'`
 para que los teléfonos descarguen la versión nueva. Archivos nuevos en v3: `fillrate.js`, `gallo-sprite.png` (incluido en `ASSETS` de `sw.js`).
+
+## v3.4 — Splash blanco con letras doradas
+El fondo del splash del gallo cambió de azul marino a **blanco** (`#ffffff`) y **todo** el mensaje "Que no se te duerma el gallo" va en **dorado oscuro** (`#8f6600`, contraste 5.16:1 sobre blanco; la palabra "gallo" en `#7a5500`), porque el gallo negro se perdía en el fondo azul. La línea de en medio ahora es gris oscuro (`#333333`) para que se vea sobre blanco. Nada más cambió: mismo gallo, mismo tiempo (~3 s), mismo toque para saltar.

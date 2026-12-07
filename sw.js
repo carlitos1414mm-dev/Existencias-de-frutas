@@ -1,4 +1,4 @@
-const CACHE = 'frutas-v3-3';
+const CACHE = 'frutas-v3-4';
 const ASSETS = ['./', './index.html', './styles.css', './parser.js', './app.js', './fillrate.js', './gallo-sprite.png', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
