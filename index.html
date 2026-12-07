@@ -199,7 +199,7 @@
     <section class="card" id="fr-scan">
       <div class="mt1">Escanear hoja de Fill Rate</div>
       <p class="mm">Toma la foto derecha, con buena luz y la hoja completa. La hoja siempre tiene el mismo formato: se lee desde el <b>Código</b> en adelante (código, descripción, departamento, pedido y surtido en piezas y en cajas, fill rate).</p>
-      <p class="mm">El escaneo (OCR) necesita internet la primera vez para cargar el lector; después la app sigue funcionando como siempre. Si son varias hojas, se escanean una por una y se juntan en un solo reporte.</p>
+      <p class="mm">El escaneo (OCR) necesita internet la primera vez para cargar el lector; después la app sigue funcionando como siempre. Si son varias hojas, se escanean una por una y se juntan en un solo reporte. Al leer, la tabla aparece igual que la hoja: las filas en amarillo son las que hay que revisar, tocando la celda.</p>
       <div class="row mt">
         <button id="fr-btn-scan" class="btn save" style="flex:1">📸 Escanear hoja</button>
         <button id="fr-btn-sample" class="btn small">Probar con datos de ejemplo</button>
@@ -217,22 +217,18 @@
       <div id="fr-ocr-msg" class="mm mt" hidden></div>
     </section>
 
-    <!-- PASO 2: REVISIÓN DE LA HOJA LEÍDA -->
-    <section class="card" id="fr-review" hidden>
-      <div class="mt1">Hoja leída — revisa antes de seguir</div>
-      <div id="fr-review-summary" class="mm mt"></div>
-      <div id="fr-review-list" class="mt"></div>
-      <div class="grid2 mt">
-        <button id="fr-btn-more" class="btn">➕ Agregar otra hoja</button>
-        <button id="fr-btn-done" class="btn save">✅ Listo</button>
-      </div>
-      <div class="row mt"><button id="fr-btn-discard" class="btn small danger" style="flex:1">Descartar esta hoja</button></div>
-      <p class="mm mt">Si algún número salió mal, tócalo y corrígelo aquí mismo. Las filas marcadas en amarillo necesitan revisión.</p>
-    </section>
-
-    <!-- PASO 3: TABLA DINÁMICA -->
+    <!-- PASO 2: LA TABLA (tipo Excel, como la hoja impresa) -->
     <section id="fr-table-sec" hidden>
       <div class="fr-summary" id="fr-summary"></div>
+      <div class="card" id="fr-pending-bar" hidden>
+        <div id="fr-pending-summary" class="mm"></div>
+        <div class="grid2 mt">
+          <button id="fr-btn-more" class="btn">➕ Agregar otra hoja</button>
+          <button id="fr-btn-done" class="btn save">✅ Listo</button>
+        </div>
+        <div class="row mt"><button id="fr-btn-discard" class="btn small danger" style="flex:1">Descartar esta hoja</button></div>
+        <p class="mm mt">Las filas en amarillo necesitan revisión: toca la celda y corrígela ahí mismo.</p>
+      </div>
       <div class="card">
         <div class="row">
           <input id="fr-filter" class="field" type="search" placeholder="Filtrar por nombre o código…  ej: chile" autocomplete="off">
@@ -246,13 +242,21 @@
             <option value="pedAsc">Orden: pedido en piezas, menor a mayor</option>
           </select>
         </div>
-        <div class="mm mt">Toca una fila para corregir cualquier dato. El fill rate se recalcula solo.</div>
+        <div class="mm mt">Toca cualquier celda para corregirla. El fill rate se recalcula solo. En Revisión: sin número + ✓ = verde (OK); con número = rojo, − faltante o + sobrante.</div>
       </div>
-      <div id="fr-rows"></div>
+      <div class="fr-table-wrap">
+        <table class="fr-table" id="fr-table">
+          <thead>
+            <tr><th>Código</th><th>Descripción</th><th>Ped PZ</th><th>Surt PZ</th><th>Ped CJ</th><th>Surt CJ</th><th>Fill %</th><th>Revisión</th><th></th></tr>
+          </thead>
+          <tbody id="fr-tbody"></tbody>
+        </table>
+      </div>
       <div id="fr-empty" class="card mm" hidden>Sin filas todavía. Escanea una hoja o prueba con los datos de ejemplo.</div>
       <section class="exports">
         <button id="fr-btn-txt" class="btn">TXT</button>
         <button id="fr-btn-img" class="btn">📸 Imagen</button>
+        <button id="fr-btn-add" class="btn">＋ Agregar producto</button>
         <button id="fr-btn-clear" class="btn danger">Limpiar reporte</button>
       </section>
       <p class="mm">Así ya no buscas entre hojas lo que trae cada tarima: todo queda en una sola tabla que se puede filtrar por producto.</p>
@@ -325,25 +329,6 @@
     <p class="note">Números en dígitos o palabras ("treinta y cinco"). Los mismos comandos funcionan escritos o con el micrófono del teclado.</p>
   </div>
   <div class="mt"><button class="btn white full" data-close>Cerrar</button></div>
-</div></div>
-
-<!-- MODAL: editar fila de Fill Rate -->
-<div class="overlay" id="m-fr-edit"><div class="modal">
-  <div class="mt1">Editar producto</div>
-  <label class="lbl mt">Código<input id="fr-edit-code" class="field" type="text" inputmode="numeric" autocomplete="off"></label>
-  <label class="lbl mt">Descripción<input id="fr-edit-desc" class="field" type="text" autocomplete="off"></label>
-  <label class="lbl mt">Departamento<input id="fr-edit-dept" class="field" type="text" autocomplete="off"></label>
-  <div class="grid2 mt">
-    <label class="lbl">Ped. en PZ<input id="fr-edit-pedpz" class="field" type="number" inputmode="decimal"></label>
-    <label class="lbl">Surt. en PZ<input id="fr-edit-surtpz" class="field" type="number" inputmode="decimal"></label>
-    <label class="lbl">Ped. en CJ<input id="fr-edit-pedcj" class="field" type="number" inputmode="decimal"></label>
-    <label class="lbl">Surt. en CJ<input id="fr-edit-surtcj" class="field" type="number" inputmode="decimal"></label>
-  </div>
-  <div id="fr-edit-fill" class="mm mt"></div>
-  <div class="grid2 mt">
-    <button class="btn" data-close>Cancelar</button>
-    <button class="btn white" id="fr-edit-ok">Guardar</button>
-  </div>
 </div></div>
 
 <!-- MODAL: limpiar reporte de Fill Rate -->

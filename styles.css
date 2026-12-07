@@ -124,37 +124,44 @@ input:checked~.knob::after{transform:translateX(14px)}
 .fr-sum{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px}
 .fr-sum-n{font-size:16px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
 .fr-sum-l{font-size:9px;color:var(--mut);line-height:1.2}
-.fr-row{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 34px 10px 12px;margin-bottom:8px}
-.fr-row.review{border-color:#b58900;background:#241f10}
-.fr-row-top{display:flex;align-items:baseline;gap:8px}
-.fr-code{font-size:11px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
-.fr-desc{flex:1;min-width:0;font-size:13px;font-weight:600;color:#fff;line-height:1.3}
-.fr-badge{flex:none;font-size:13px;font-weight:800;padding:3px 8px;border-radius:99px;font-variant-numeric:tabular-nums}
-.fr-ok{color:#22c55e}
-.fr-warn{color:#f59e0b}
-.fr-bad{color:#e5484d}
-.fr-na{color:var(--mut)}
-.fr-badge.fr-ok{background:rgba(34,197,94,.15)}
-.fr-badge.fr-warn{background:rgba(245,158,11,.15)}
-.fr-badge.fr-bad{background:rgba(229,72,77,.18)}
-.fr-badge.fr-na{background:rgba(141,160,201,.15)}
-.fr-row-sub{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:11px;color:var(--mut)}
-.fr-row-sub b{color:#c8d6f2;font-variant-numeric:tabular-nums}
-.fr-flag{color:#f5c542;font-weight:600}
-.fr-del{position:absolute;top:6px;right:6px;width:22px;height:22px;border:0;border-radius:6px;background:none;color:rgba(230,235,245,.45);font-size:15px;line-height:1;padding:0}
-.fr-del:active{background:rgba(255,255,255,.12);color:#fff}
-@media (max-width:380px){.fr-sum-grid{grid-template-columns:repeat(3,1fr)}.fr-sum-n{font-size:14px}}
+/* ---------- Fill Rate: tabla tipo Excel (v3.6, como la hoja impresa) ---------- */
+/* Tabla blanca con texto negro y líneas grises, igual que la hoja que se
+   escanea: una sola tabla, sin tarjetas y sin lista de revisión aparte. */
+.fr-table-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px 4px;-webkit-overflow-scrolling:touch}
+table.fr-table{border-collapse:collapse;width:100%;min-width:640px;background:#fff;color:#000;font-size:12px;line-height:1.3;border:1px solid #000}
+.fr-table th{background:#2e2e2e;color:#fff;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:7px 6px;text-align:left;border:1px solid #000;white-space:nowrap}
+.fr-table th:nth-child(n+3){text-align:right}
+.fr-table td{padding:7px 6px;border:1px solid #b3b3b3;vertical-align:middle;font-variant-numeric:tabular-nums}
+.fr-table tbody tr:nth-child(even) td{background:#f2f2f2}
+.fr-table tbody tr.fr-need td{background:#fff8d6}
+.fr-table tbody tr.fr-need:nth-child(even) td{background:#fdf0b8}
+.fr-table tbody tr.fr-pend td{border-top:2px solid #22c55e}
+.fr-table td.c-code{font-weight:700;white-space:nowrap;font-size:11px}
+.fr-table td.c-desc{font-weight:500;min-width:170px}
+.fr-table td.c-num{text-align:right;white-space:nowrap}
+.fr-table td.c-fill{text-align:right;font-weight:800;white-space:nowrap}
+.fr-table td.c-rev{white-space:nowrap}
+.fr-table td.c-del{width:26px;padding:4px 2px}
+.fr-miss{color:#b91c1c;font-weight:700}
+.fr-nomatch{color:#666;text-align:center;padding:14px!important}
+.fr-tag{display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:99px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+.fr-tag.tag-new{background:#22c55e;color:#08130a}
+.fr-tag.tag-rev{background:#f59e0b;color:#3a2a00}
+.fr-tag.tag-flag{background:#e5484d;color:#fff}
+.fr-cell-edit{width:100%;min-width:52px;border:2px solid #2563eb;border-radius:4px;padding:4px 6px;font:inherit;color:#000;background:#fff;outline:none}
+.fr-table td.c-desc .fr-cell-edit{min-width:150px}
+.fr-ok{color:#15803d}
+.fr-warn{color:#b45309}
+.fr-bad{color:#b91c1c}
+.fr-na{color:#666}
+.fr-del{width:22px;height:22px;border:0;border-radius:6px;background:none;color:#999;font-size:15px;line-height:1;padding:0}
+.fr-del:active{background:rgba(0,0,0,.12);color:#000}
 
 /* ---------- Fill Rate: casilla de revisión ---------- */
-.fr-row{display:flex;gap:8px;align-items:stretch;padding:10px 12px}
-.fr-row-main{flex:1;min-width:0}
-.fr-row.rev-ok{border-color:#22c55e;background:#12231a}
-.fr-row.rev-diff{border-color:#e5484d;background:#2a1418}
-.fr-del{position:static;flex:none;width:22px;height:22px;margin-left:4px}
-.fr-review{flex:none;width:64px;min-height:56px;border:1px solid var(--line);background:var(--field);color:var(--mut);border-radius:12px;font-size:11px;font-weight:700;padding:4px 2px}
+.fr-review{width:62px;min-height:34px;border:1px solid #999;background:#f2f2f2;color:#555;border-radius:8px;font-size:11px;font-weight:700;padding:3px 2px}
 .fr-review:active{transform:scale(.96)}
-.fr-review.st-ok{background:#22c55e;border-color:#22c55e;color:#08130a;font-size:26px}
-.fr-review.st-diff{background:#e5484d;border-color:#e5484d;color:#fff;font-size:18px}
+.fr-review.st-ok{background:#22c55e;border-color:#22c55e;color:#08130a;font-size:18px}
+.fr-review.st-diff{background:#e5484d;border-color:#e5484d;color:#fff;font-size:15px}
 
 /* ---------- Fill Rate: teclado numérico propio ---------- */
 .kp-display{margin-top:10px;background:var(--field);border:1px solid var(--line);border-radius:12px;text-align:center;font-size:34px;font-weight:800;padding:10px 8px;color:#fff;font-variant-numeric:tabular-nums;min-height:60px}
