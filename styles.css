@@ -144,3 +144,41 @@ input:checked~.knob::after{transform:translateX(14px)}
 .fr-del{position:absolute;top:6px;right:6px;width:22px;height:22px;border:0;border-radius:6px;background:none;color:rgba(230,235,245,.45);font-size:15px;line-height:1;padding:0}
 .fr-del:active{background:rgba(255,255,255,.12);color:#fff}
 @media (max-width:380px){.fr-sum-grid{grid-template-columns:repeat(3,1fr)}.fr-sum-n{font-size:14px}}
+
+/* ---------- Fill Rate: casilla de revisión ---------- */
+.fr-row{display:flex;gap:8px;align-items:stretch;padding:10px 12px}
+.fr-row-main{flex:1;min-width:0}
+.fr-row.rev-ok{border-color:#22c55e;background:#12231a}
+.fr-row.rev-diff{border-color:#e5484d;background:#2a1418}
+.fr-del{position:static;flex:none;width:22px;height:22px;margin-left:4px}
+.fr-review{flex:none;width:64px;min-height:56px;border:1px solid var(--line);background:var(--field);color:var(--mut);border-radius:12px;font-size:11px;font-weight:700;padding:4px 2px}
+.fr-review:active{transform:scale(.96)}
+.fr-review.st-ok{background:#22c55e;border-color:#22c55e;color:#08130a;font-size:26px}
+.fr-review.st-diff{background:#e5484d;border-color:#e5484d;color:#fff;font-size:18px}
+
+/* ---------- Fill Rate: teclado numérico propio ---------- */
+.kp-display{margin-top:10px;background:var(--field);border:1px solid var(--line);border-radius:12px;text-align:center;font-size:34px;font-weight:800;padding:10px 8px;color:#fff;font-variant-numeric:tabular-nums;min-height:60px}
+.kp-display.diff{color:#ff6b6b;border-color:#e5484d}
+.kp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kp-key{height:56px;border:1px solid var(--line);background:var(--btn);color:#fff;border-radius:12px;font-size:24px;font-weight:700}
+.kp-key:active{transform:scale(.96);background:#2a3a63}
+.kp-sign{color:#ffd166}
+.kp-sign.neg-on{background:#e5484d;border-color:#e5484d;color:#fff}
+.kp-sign.pos-on{background:#14305a;border-color:#2f5a9e;color:#7fd0ff}
+
+/* ---------- Splash de inicio: el gallo sobre la línea ---------- */
+#splash{animation:splashHide .45s ease 2.7s forwards;cursor:pointer}
+@keyframes splashHide{to{opacity:0;visibility:hidden}}
+#splash.splash-done{opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .3s ease}
+.splash-line{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1px;background:#5a6ea6}
+#splash-text{position:absolute;left:0;right:0;bottom:calc(50% + 6px);padding-left:16px;text-align:left;font-size:clamp(19px,5.4vw,24px);font-weight:700;color:#e6ebf5;white-space:nowrap;letter-spacing:.01em;z-index:1}
+.splash-letter{display:inline-block;opacity:0;animation:letterIn .2s ease forwards}
+.splash-letter.gold{color:#ffd166}
+@keyframes letterIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#splash-gallo{position:absolute;left:0;top:50%;margin-top:-111px;z-index:2;animation:galloWalk 2.6s linear forwards;will-change:transform}
+@keyframes galloWalk{from{transform:translateX(-120px)}to{transform:translateX(calc(100vw - 110px))}}
+.gallo-sprite{display:block;width:110px;height:111px;background-image:url('gallo-sprite.png');background-size:1200% 100%;background-repeat:no-repeat;animation:galloBob .3s ease-in-out infinite alternate,galloSteps .96s steps(12) infinite}
+@keyframes galloBob{from{transform:translateY(-7px) rotate(-5deg)}to{transform:translateY(1px) rotate(3deg)}}
+@keyframes galloSteps{from{background-position:0 0}to{background-position:-1320px 0}}
+.gallo-shadow{position:absolute;left:50%;bottom:-4px;width:62px;height:10px;margin-left:-31px;background:rgba(0,0,0,.45);border-radius:50%;animation:shadowPulse .3s ease-in-out infinite alternate}
+@keyframes shadowPulse{from{transform:scaleX(.85);opacity:.28}to{transform:scaleX(1);opacity:.45}}

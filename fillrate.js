@@ -204,12 +204,23 @@
       </div>
       ${s.worst.length ? `<div class="mm" style="margin-top:8px">Peores: ${s.worst.map((w) => `${esc(w.r.desc)} (${fmtFill(w.f)})`).join(' · ')}</div>` : '<div class="mm" style="margin-top:8px">Todo llegó al 100% 🎉</div>'}`;
     const list = visibleRows();
+    const okN = state.rows.filter((x) => x.review && x.review.type === 'ok').length;
+    const diffN = state.rows.filter((x) => x.review && x.review.type === 'diff').length;
+    const revLine = `<div class="mm" style="margin-top:8px">Revisión: ${okN} OK ✓ · ${diffN} con diferencia</div>`;
+    $('#fr-summary').innerHTML += revLine;
     $('#fr-rows').innerHTML = list.length ? list.map(({ r, i }) => {
       const f = computeFill(r);
-      return `<div class="fr-row${r.needsReview ? ' review' : ''}" data-i="${i}">
-        <div class="fr-row-top"><span class="fr-code">${esc(r.code)}</span><span class="fr-desc">${esc(r.desc)}</span><span class="fr-badge ${fillClass(f)}">${fmtFill(f)}</span></div>
-        <div class="fr-row-sub"><span>${esc(r.dept || '—')}</span><span>Ped PZ <b>${fmtNum(r.pedPz)}</b> · Surt PZ <b>${fmtNum(r.surtPz)}</b></span><span>Ped CJ <b>${fmtNum(r.pedCj)}</b> · Surt CJ <b>${fmtNum(r.surtCj)}</b></span>${r.flag ? '<span class="fr-flag">⚠ no coincide con lo impreso</span>' : ''}${r.needsReview ? '<span class="fr-flag">revisar</span>' : ''}</div>
-        <button class="fr-del" data-del="${i}" aria-label="Borrar ${esc(r.desc)}">×</button>
+      const rev = r.review || null;
+      const revCls = rev ? (rev.type === 'ok' ? 'rev-ok' : 'rev-diff') : '';
+      // Con signo: -5 = faltante, +5 = sobrante (ambos en rojo). Sin número + ✓ = OK verde.
+      const revLabel = !rev ? 'Revisar' : (rev.type === 'ok' ? '✓' : (rev.value < 0 ? '-' + Math.abs(rev.value) : '+' + rev.value));
+      const revSt = !rev ? 'st-none' : (rev.type === 'ok' ? 'st-ok' : 'st-diff');
+      return `<div class="fr-row${r.needsReview ? ' review' : ''} ${revCls}" data-i="${i}">
+        <div class="fr-row-main">
+          <div class="fr-row-top"><span class="fr-code">${esc(r.code)}</span><span class="fr-desc">${esc(r.desc)}</span><span class="fr-badge ${fillClass(f)}">${fmtFill(f)}</span><button class="fr-del" data-del="${i}" aria-label="Borrar ${esc(r.desc)}">×</button></div>
+          <div class="fr-row-sub"><span>${esc(r.dept || '—')}</span><span>Ped PZ <b>${fmtNum(r.pedPz)}</b> · Surt PZ <b>${fmtNum(r.surtPz)}</b></span><span>Ped CJ <b>${fmtNum(r.pedCj)}</b> · Surt CJ <b>${fmtNum(r.surtCj)}</b></span>${r.flag ? '<span class="fr-flag">⚠ no coincide con lo impreso</span>' : ''}${r.needsReview ? '<span class="fr-flag">revisar</span>' : ''}</div>
+        </div>
+        <button class="fr-review ${revSt}" data-rev="${i}" aria-label="Revisar ${esc(r.desc)}">${revLabel}</button>
       </div>`;
     }).join('') : '<div class="card mm">Nada coincide con ese filtro.</div>';
   }
@@ -224,9 +235,10 @@
     $('#fr-review-list').innerHTML = pendingRows.map((r, i) => {
       const f = computeFill(r);
       return `<div class="fr-row${r.needsReview ? ' review' : ''}" data-pi="${i}">
-        <div class="fr-row-top"><span class="fr-code">${esc(r.code)}</span><span class="fr-desc">${esc(r.desc)}</span><span class="fr-badge ${fillClass(f)}">${fmtFill(f)}</span></div>
-        <div class="fr-row-sub"><span>${esc(r.dept || '—')}</span><span>Ped PZ <b>${fmtNum(r.pedPz)}</b> · Surt PZ <b>${fmtNum(r.surtPz)}</b></span><span>Ped CJ <b>${fmtNum(r.pedCj)}</b> · Surt CJ <b>${fmtNum(r.surtCj)}</b></span>${r.flag ? '<span class="fr-flag">⚠ no coincide con lo impreso</span>' : ''}</div>
-        <button class="fr-del" data-pdel="${i}" aria-label="Quitar ${esc(r.desc)}">×</button>
+        <div class="fr-row-main">
+          <div class="fr-row-top"><span class="fr-code">${esc(r.code)}</span><span class="fr-desc">${esc(r.desc)}</span><span class="fr-badge ${fillClass(f)}">${fmtFill(f)}</span><button class="fr-del" data-pdel="${i}" aria-label="Quitar ${esc(r.desc)}">×</button></div>
+          <div class="fr-row-sub"><span>${esc(r.dept || '—')}</span><span>Ped PZ <b>${fmtNum(r.pedPz)}</b> · Surt PZ <b>${fmtNum(r.surtPz)}</b></span><span>Ped CJ <b>${fmtNum(r.pedCj)}</b> · Surt CJ <b>${fmtNum(r.surtCj)}</b></span>${r.flag ? '<span class="fr-flag">⚠ no coincide con lo impreso</span>' : ''}</div>
+        </div>
       </div>`;
     }).join('');
   }
@@ -236,7 +248,13 @@
     const byCode = new Map(state.rows.map((r) => [r.code, r]));
     let added = 0, updated = 0;
     pendingRows.forEach((r) => {
-      if (byCode.has(r.code)) { const idx = state.rows.findIndex((x) => x.code === r.code); state.rows[idx] = r; updated++; }
+      if (byCode.has(r.code)) {
+        const idx = state.rows.findIndex((x) => x.code === r.code);
+        const oldReview = state.rows[idx].review || null; // la marca de revisión no se pierde al re-escanear
+        state.rows[idx] = r;
+        if (!r.review && oldReview) state.rows[idx].review = oldReview;
+        updated++;
+      }
       else { state.rows.push(r); added++; }
     });
     state.pages += pendingPages;
@@ -361,8 +379,10 @@
   const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   function exportTxt() {
     const s = summary(state.rows);
-    const lines = ['FILL RATE DE FRUTAS — ' + ymd(new Date()), `Productos: ${s.count} · Ped PZ: ${s.ped} · Surt PZ: ${s.surt} · Fill Rate general: ${fmtFill(s.overall)} · Menos de 100%: ${s.below}`, '', 'CODIGO | DESCRIPCION | DEPTO | PED PZ | SURT PZ | PED CJ | SURT CJ | FILL %'];
-    state.rows.forEach((r) => lines.push(`${r.code} | ${r.desc} | ${r.dept} | ${fmtNum(r.pedPz)} | ${fmtNum(r.surtPz)} | ${fmtNum(r.pedCj)} | ${fmtNum(r.surtCj)} | ${fmtFill(computeFill(r))}`));
+    const okN = state.rows.filter((x) => x.review && x.review.type === 'ok').length;
+    const diffN = state.rows.filter((x) => x.review && x.review.type === 'diff').length;
+    const lines = ['FILL RATE DE FRUTAS — ' + ymd(new Date()), `Productos: ${s.count} · Ped PZ: ${s.ped} · Surt PZ: ${s.surt} · Fill Rate general: ${fmtFill(s.overall)} · Menos de 100%: ${s.below} · Revisión: ${okN} OK, ${diffN} con diferencia`, '', 'CODIGO | DESCRIPCION | DEPTO | PED PZ | SURT PZ | PED CJ | SURT CJ | FILL % | REV'];
+    state.rows.forEach((r) => lines.push(`${r.code} | ${r.desc} | ${r.dept} | ${fmtNum(r.pedPz)} | ${fmtNum(r.surtPz)} | ${fmtNum(r.pedCj)} | ${fmtNum(r.surtCj)} | ${fmtFill(computeFill(r))} | ${reviewText(r)}`));
     shareOrDownload(`fill-rate-${ymd(new Date())}.txt`, new Blob([lines.join('\n')], { type: 'text/plain' }), 'text/plain');
   }
   function exportImg() {
@@ -385,7 +405,7 @@
     x.fillStyle = '#2e2e2e'; x.fillRect(0, top, W, 28);
     x.fillStyle = '#fff'; x.font = `700 10px ${FONT}`; x.textAlign = 'left';
     x.fillText('DESCRIPCION', 12, top + 15);
-    x.textAlign = 'right'; x.fillText('PED', 560, top + 15); x.fillText('SURT', 630, top + 15); x.fillText('FILL %', W - 12, top + 15);
+    x.textAlign = 'right'; x.fillText('PED', 500, top + 15); x.fillText('SURT', 570, top + 15); x.fillText('FILL %', 650, top + 15); x.fillText('REV', W - 12, top + 15);
     x.strokeStyle = '#000'; x.lineWidth = 0.6;
     rows.forEach((r, i) => {
       const y = top + 28 + i * ROW;
@@ -395,7 +415,10 @@
       let n = r.code + '  ' + r.desc; if (n.length > 62) n = n.slice(0, 60) + '…';
       x.fillText(n, 12, y + 16);
       x.textAlign = 'right'; x.font = `600 11px ${FONT}`;
-      x.fillText(fmtNum(r.pedPz), 560, y + 16); x.fillText(fmtNum(r.surtPz), 630, y + 16); x.fillText(fmtFill(computeFill(r)), W - 12, y + 16);
+      x.fillText(fmtNum(r.pedPz), 500, y + 16); x.fillText(fmtNum(r.surtPz), 570, y + 16); x.fillText(fmtFill(computeFill(r)), 650, y + 16);
+      const rv = reviewText(r);
+      x.fillStyle = rv === 'OK' ? '#15803d' : (rv === '—' ? '#999' : '#b91c1c');
+      x.fillText(rv, W - 12, y + 16);
     });
     cv.toBlob((blob) => { if (blob) shareOrDownload(`fill-rate-${ymd(new Date())}.png`, blob, 'image/png'); }, 'image/png');
   }
@@ -434,6 +457,59 @@
     $('#m-fr-edit').classList.remove('open');
     if (editingPending >= 0) renderReview(); else { persist(); renderTable(); }
     editingIndex = -1; editingPending = -1;
+  }
+
+  /* ---------- Revisión con teclado numérico propio ---------- */
+  let kpIndex = -1, kpTyped = '', kpNeg = false;
+  function reviewText(r) {
+    const rev = r.review || null;
+    if (!rev) return '—';
+    if (rev.type === 'ok') return 'OK';
+    return rev.value < 0 ? '-' + Math.abs(rev.value) : '+' + rev.value;
+  }
+  function signedTyped() {
+    if (kpTyped === '') return '—';
+    return (kpNeg ? '-' : '+') + kpTyped;
+  }
+  function renderKeypad() {
+    const r = state.rows[kpIndex];
+    if (!r) return;
+    $('#fr-kp-name').textContent = r.desc || r.code || '';
+    const disp = $('#fr-kp-display');
+    disp.textContent = signedTyped();
+    disp.classList.toggle('diff', kpTyped !== '');
+    const signBtn = $('#fr-kp-sign');
+    if (signBtn) {
+      signBtn.textContent = kpNeg ? '−' : '+';
+      signBtn.classList.toggle('neg-on', kpNeg);
+      signBtn.classList.toggle('pos-on', !kpNeg);
+    }
+    $('#fr-kp-hint').textContent = kpTyped === ''
+      ? 'Sin número + ✓ = VERDE (está bien / verificado OK).'
+      : (kpNeg
+        ? 'Se guardará en ROJO como -' + kpTyped + ' (FALTANTE).'
+        : 'Se guardará en ROJO como +' + kpTyped + ' (SOBRANTE).');
+  }
+  function openKeypad(index) {
+    const r = state.rows[index];
+    if (!r) return;
+    kpIndex = index;
+    if (r.review && r.review.type === 'diff') {
+      kpTyped = String(Math.abs(r.review.value));
+      kpNeg = r.review.value < 0;
+    } else {
+      kpTyped = ''; kpNeg = false;
+    }
+    renderKeypad();
+    $('#m-fr-keypad').classList.add('open');
+  }
+  function closeKeypad() { $('#m-fr-keypad').classList.remove('open'); kpIndex = -1; kpTyped = ''; kpNeg = false; }
+  function confirmKeypad() {
+    const r = state.rows[kpIndex];
+    if (!r) { closeKeypad(); return; }
+    // Sin número = OK verde. Con número: -N = faltante, +N = sobrante (rojo).
+    r.review = kpTyped === '' ? { type: 'ok' } : { type: 'diff', value: (kpNeg ? -1 : 1) * parseInt(kpTyped, 10) };
+    persist(); closeKeypad(); renderTable();
   }
 
   /* ---------- Eventos ---------- */
@@ -487,11 +563,28 @@
     $('#fr-filter').addEventListener('input', renderTable);
     $('#fr-sort').addEventListener('change', renderTable);
     $('#fr-rows').addEventListener('click', (e) => {
+      const rev = e.target.closest('[data-rev]');
+      if (rev) { openKeypad(Number(rev.dataset.rev)); return; }
       const del = e.target.closest('[data-del]');
       if (del) { state.rows.splice(Number(del.dataset.del), 1); persist(); renderTable(); return; }
       const row = e.target.closest('.fr-row');
       if (row) openEdit(Number(row.dataset.i), false);
     });
+    // Teclado numérico propio (no usa el teclado del teléfono)
+    document.querySelectorAll('#m-fr-keypad [data-k]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.k;
+      if (k === 'del') kpTyped = kpTyped.slice(0, -1);
+      else if (k === 'sign') kpNeg = !kpNeg;
+      else if (kpTyped.length < 5) kpTyped += k;
+      renderKeypad();
+    }));
+    $('#fr-kp-ok').addEventListener('click', confirmKeypad);
+    $('#fr-kp-clear').addEventListener('click', () => {
+      const r = state.rows[kpIndex];
+      if (r) { r.review = null; persist(); }
+      closeKeypad(); renderTable();
+    });
+    document.querySelectorAll('#m-fr-keypad [data-close]').forEach((b) => b.addEventListener('click', () => { kpIndex = -1; kpTyped = ''; kpNeg = false; }));
     $('#fr-review-list').addEventListener('click', (e) => {
       const del = e.target.closest('[data-pdel]');
       if (del) { pendingRows.splice(Number(del.dataset.pdel), 1); renderReview(); return; }
@@ -522,5 +615,5 @@
   if (state.rows.length) { /* el reporte guardado se muestra al entrar a Fill Rate */ }
   renderTable();
 
-  window.__fillrate = { parseFillRateText, computeFill, summary, state, SAMPLE, mergePending, switchTab, renderTable, get pendingRows() { return pendingRows; }, setPending(rows) { pendingRows = rows; pendingPages = 1; renderReview(); } };
+  window.__fillrate = { parseFillRateText, computeFill, summary, state, SAMPLE, mergePending, switchTab, renderTable, reviewText, openKeypad, get pendingRows() { return pendingRows; }, setPending(rows) { pendingRows = rows; pendingPages = 1; renderReview(); } };
 })();

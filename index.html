@@ -15,6 +15,61 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<!-- Splash de inicio: UNA LÍNEA horizontal a mitad de pantalla; la gallina
+     negra (planilla de 12 cuadros, gallo-sprite.png) camina SOBRE la línea de
+     izquierda a derecha y va dejando escrito detrás el mensaje, que queda
+     legible sobre la línea y el gallo termina al extremo derecho.
+     No bloquea la app: se quita solo (~3 s), se salta con un toque, y si
+     algo falla (CSS o JS) la app abre normal. Solo aparece al cargar. -->
+<div id="splash" style="position:fixed;inset:0;background:#0c121d;z-index:100;" aria-hidden="true">
+  <div class="splash-line"></div>
+  <div id="splash-text">Que no se te duerma el gallo</div>
+  <div id="splash-gallo"><span class="gallo-shadow"></span><span class="gallo-sprite"></span></div>
+</div>
+<script>
+(function () {
+  var s = document.getElementById('splash');
+  if (!s) return;
+  var t = document.getElementById('splash-text');
+  if (t) {
+    var msg = t.textContent;
+    t.textContent = '';
+    var gi = msg.toLowerCase().indexOf('gallo');
+    for (var i = 0; i < msg.length; i++) {
+      var sp = document.createElement('span');
+      sp.className = 'splash-letter' + (gi >= 0 && i >= gi && i < gi + 5 ? ' gold' : '');
+      sp.style.animationDelay = (0.15 + i * 0.06) + 's'; // respaldo; se ajusta por posición abajo
+      sp.textContent = msg[i] === ' ' ? '\u00A0' : msg[i];
+      t.appendChild(sp);
+    }
+    // Sincroniza cada letra con el paso del gallo: la letra aparece cuando
+    // la cabeza del gallo la alcanza (el gallo cruza a velocidad constante).
+    requestAnimationFrame(function () {
+      try {
+        var vw = window.innerWidth || 480;
+        var speed = (vw + 10) / 2.6; // px/s: de -120px a (100vw - 110px)
+        var spans = t.querySelectorAll('.splash-letter');
+        for (var j = 0; j < spans.length; j++) {
+          var r = spans[j].getBoundingClientRect();
+          var cx = r.left + r.width / 2;
+          var d = Math.max(0, (cx + 35) / speed);
+          spans[j].style.animationDelay = d.toFixed(3) + 's';
+        }
+      } catch (e) { /* queda el retraso de respaldo */ }
+    });
+  }
+  var done = false;
+  function hide() {
+    if (done) return;
+    done = true;
+    s.classList.add('splash-done');
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 500);
+  }
+  s.addEventListener('pointerdown', hide);
+  setTimeout(hide, 3400);
+})();
+</script>
+
 <div id="app">
 
   <header class="top">
@@ -240,6 +295,34 @@
     <button class="btn" data-close>Cancelar</button>
     <button class="btn red" id="fr-clear-ok">Borrar</button>
   </div>
+</div></div>
+
+<!-- MODAL: revisión con teclado numérico propio -->
+<div class="overlay" id="m-fr-keypad"><div class="modal">
+  <div class="mt1">Revisar producto</div>
+  <div id="fr-kp-name" class="mm"></div>
+  <div id="fr-kp-display" class="kp-display">—</div>
+  <div id="fr-kp-hint" class="mm"></div>
+  <div class="kp-grid mt">
+    <button class="kp-key" data-k="1">1</button>
+    <button class="kp-key" data-k="2">2</button>
+    <button class="kp-key" data-k="3">3</button>
+    <button class="kp-key" data-k="4">4</button>
+    <button class="kp-key" data-k="5">5</button>
+    <button class="kp-key" data-k="6">6</button>
+    <button class="kp-key" data-k="7">7</button>
+    <button class="kp-key" data-k="8">8</button>
+    <button class="kp-key" data-k="9">9</button>
+    <button class="kp-key kp-sign" id="fr-kp-sign" data-k="sign" aria-label="Cambiar signo">+</button>
+    <button class="kp-key" data-k="0">0</button>
+    <button class="kp-key" data-k="del" aria-label="Borrar">⌫</button>
+  </div>
+  <button id="fr-kp-ok" class="btn save full mt" style="height:54px;font-size:18px">✓ Confirmar</button>
+  <div class="grid2 mt">
+    <button class="btn" id="fr-kp-clear">Quitar marca</button>
+    <button class="btn" data-close>Cancelar</button>
+  </div>
+  <p class="mm mt">Signo: <b>−</b> = faltante, <b>+</b> = sobrante (ambos en rojo). Sin número = ✓ verde, está bien.</p>
 </div></div>
 
 <script src="parser.js"></script>
