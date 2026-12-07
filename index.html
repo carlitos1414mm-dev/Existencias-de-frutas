@@ -27,19 +27,52 @@
   <div class="splash-line"></div>
   <div id="splash-text">Que no se te duerma el gallo</div>
   <div id="splash-gallo"><span class="gallo-shadow"></span><span class="gallo-sprite"></span></div>
+  <button id="splash-sound" type="button" aria-label="Repetir el canto del gallo">🔊</button>
 </div>
+<script src="gallo-crow.js"></script>
 <script>
 (function () {
   var s = document.getElementById('splash');
   if (!s) return;
+  /* --- Canto del gallo (v3.5, volumen MODERADO 0.5, no 1.0) --- */
+  var crow = null, crowPlayed = false, crowBlocked = false, crowByTap = false;
+  try {
+    if (window.GALLO_CROW_SRC) {
+      crow = new Audio(window.GALLO_CROW_SRC);
+      crow.volume = 0.5; // moderado: se escucha claro, sin ser estridente
+      crow.preload = 'auto';
+      crow.loop = false;
+    }
+  } catch (e) { crow = null; }
+  function tryCrow(byTap) {
+    if (!crow) return 'no-audio';
+    if (crowPlayed && !byTap) return 'already';
+    try {
+      crow.currentTime = 0;
+      var p = crow.play();
+      if (p && p.catch) p.catch(function () { crowBlocked = true; });
+      crowPlayed = true;
+      if (byTap) crowByTap = true;
+      return 'playing';
+    } catch (e) { crowBlocked = true; return 'error'; }
+  }
+  window.__splash = { crow: crow, tryCrow: tryCrow,
+    state: function () { return { played: crowPlayed, blocked: crowBlocked, byTap: crowByTap,
+      paused: crow ? crow.paused : null, currentTime: crow ? crow.currentTime : null,
+      duration: crow ? crow.duration : null, volume: crow ? crow.volume : null }; } };
+  // Intento al abrir; los navegadores (sobre todo en el teléfono) suelen
+  // bloquear el audio con sonido hasta el primer toque: en ese caso suena
+  // al primer toque en cualquier parte (ver el listener de abajo).
+  tryCrow(false);
   var t = document.getElementById('splash-text');
   if (t) {
     var msg = t.textContent;
     t.textContent = '';
-    var gi = msg.toLowerCase().indexOf('gallo');
     for (var i = 0; i < msg.length; i++) {
       var sp = document.createElement('span');
-      sp.className = 'splash-letter' + (gi >= 0 && i >= gi && i < gi + 5 ? ' gold' : '');
+      // v3.5: TODAS las letras en el mismo dorado (#8f6600). Sin dos tonos
+      // y sin letras grises: antes de aparecer son invisibles (opacity:0).
+      sp.className = 'splash-letter';
       sp.style.animationDelay = (0.15 + i * 0.06) + 's'; // respaldo; se ajusta por posición abajo
       sp.textContent = msg[i] === ' ' ? '\u00A0' : msg[i];
       t.appendChild(sp);
@@ -65,9 +98,33 @@
     if (done) return;
     done = true;
     s.classList.add('splash-done');
-    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 500);
+    setTimeout(function () {
+      if (s.parentNode) s.parentNode.removeChild(s);
+      // El canto no se queda sonando después del splash, salvo que el
+      // toque que lo cerró sea el que lo hizo sonar por primera vez.
+      if (crow && !crowByTap) { try { crow.pause(); } catch (e) { /* nada */ } }
+    }, 500);
   }
-  s.addEventListener('pointerdown', hide);
+  // Tocar el splash para saltarlo: si el canto aún no sonó (el navegador
+  // lo bloqueó al abrir), suena con ese toque.
+  s.addEventListener('pointerdown', function (ev) {
+    if (ev.target && ev.target.id === 'splash-sound') return; // el botón tiene su propio manejo
+    if (!crowPlayed || crowBlocked) tryCrow(true);
+    hide();
+  });
+  // Primer toque en cualquier parte: desbloquea el audio. (Si el toque
+  // fue sobre el splash, el listener del splash ya lo hizo sonar; aquí
+  // no se reinicia para no cortar el canto.)
+  document.addEventListener('pointerdown', function () {
+    if (crowPlayed && !crowBlocked) return;
+    tryCrow(true);
+  }, { once: true });
+  // Botón 🔊 para repetir el canto.
+  var snd = document.getElementById('splash-sound');
+  if (snd) {
+    snd.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+    snd.addEventListener('click', function (ev) { ev.stopPropagation(); tryCrow(true); });
+  }
   setTimeout(hide, 3400);
 })();
 </script>

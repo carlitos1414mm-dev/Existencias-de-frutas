@@ -169,14 +169,21 @@ input:checked~.knob::after{transform:translateX(14px)}
 /* ---------- Splash de inicio: el gallo sobre la línea ---------- */
 /* v3.4: fondo BLANCO (el gallo negro se perdía en el azul marino) y TODAS
    las letras en dorado oscuro (#8f6600, contraste 5.16:1 sobre blanco),
-   legible sobre blanco. */
+   legible sobre blanco.
+   v3.5: un solo dorado para TODAS las letras (se quitó el segundo tono
+   #7a5500 de "gallo") + botón 🔊 para repetir el canto del gallo. */
 #splash{background:#ffffff;animation:splashHide .45s ease 2.7s forwards;cursor:pointer}
 @keyframes splashHide{to{opacity:0;visibility:hidden}}
 #splash.splash-done{opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .3s ease}
 .splash-line{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1px;background:#333333}
 #splash-text{position:absolute;left:0;right:0;bottom:calc(50% + 6px);padding-left:16px;text-align:left;font-size:clamp(19px,5.4vw,24px);font-weight:800;color:#8f6600;white-space:nowrap;letter-spacing:.01em;z-index:1}
-.splash-letter{display:inline-block;opacity:0;animation:letterIn .2s ease forwards}
-.splash-letter.gold{color:#7a5500}
+/* v3.5: TODAS las letras en el mismo dorado #8f6600 (5.16:1 sobre blanco).
+   Sin dos tonos y sin grises: antes de aparecer son invisibles (opacity:0),
+   nunca se ven en gris. */
+.splash-letter{display:inline-block;opacity:0;color:#8f6600;animation:letterIn .2s ease forwards}
+.splash-letter.gold{color:#8f6600}
+#splash-sound{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;width:48px;height:48px;border:1px solid #d9c27a;background:rgba(255,255,255,.9);border-radius:50%;font-size:24px;line-height:1;z-index:3;cursor:pointer}
+#splash-sound:active{transform:scale(.94)}
 @keyframes letterIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #splash-gallo{position:absolute;left:0;top:50%;margin-top:-111px;z-index:2;animation:galloWalk 2.6s linear forwards;will-change:transform}
 @keyframes galloWalk{from{transform:translateX(-120px)}to{transform:translateX(calc(100vw - 110px))}}
