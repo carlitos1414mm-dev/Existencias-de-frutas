@@ -1,7 +1,7 @@
 :root{--bg:#0c121d;--card:#16203f;--line:#2a3a63;--field:#111a2e;--txt:#e6ebf5;--mut:#8da0c9;--btn:#1d2c52}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overflow-x:clip}
-#app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 100px)}
+#app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 176px)}
 button{font-family:inherit;cursor:pointer;color:inherit}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 4px}
 h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1;color:#fff}
@@ -89,6 +89,30 @@ input:checked~.knob::after{transform:translateX(14px)}
 .exports .btn.danger{background:#1c1520;color:#e8a0a8}
 
 .fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);width:58px;height:58px;border-radius:50%;border:1px solid #2f5a9e;background:#14305a;color:#fff;font-size:24px;z-index:30;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+/* ---------- Calculadora flotante (v3.7) ---------- */
+/* Bolita dorada arriba del botón del micrófono, para que no tape nada:
+   con el micrófono abajo (16px) y esta arriba (86px), y con el padding
+   inferior de #app en 176px, al bajar hasta el final los botones de abajo
+   (Listo / Agregar otra hoja) quedan por encima de las dos bolitas.
+   z-index 70: queda por encima de los modales (teclado de revisión, 50)
+   para que siempre se le pueda picar; al abrir, la calculadora cierra
+   cualquier modal que esté abierto, así nunca hay dos a la vez. */
+.calc-fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 86px);width:58px;height:58px;border-radius:50%;border:1px solid #d9c27a;background:#8f6600;color:#fff;font-size:26px;line-height:1;z-index:70;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.calc-fab:active{transform:scale(.94)}
+#m-calc{z-index:60}
+.calc-modal{max-width:340px}
+.calc-head{display:flex;align-items:center;justify-content:space-between}
+.calc-close{width:40px;height:40px;border:1px solid var(--line);background:var(--field);color:#fff;border-radius:50%;font-size:18px;line-height:1;flex:none}
+.calc-close:active{transform:scale(.94)}
+.calc-expr{margin-top:8px;text-align:right;font-size:13px;color:var(--mut);min-height:18px;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.calc-display{margin-top:2px;background:var(--field);border:1px solid var(--line);border-radius:12px;text-align:right;font-size:40px;font-weight:800;padding:8px 12px;color:#fff;font-variant-numeric:tabular-nums;min-height:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc-key{height:56px;border:1px solid var(--line);background:var(--btn);color:#fff;border-radius:12px;font-size:24px;font-weight:700}
+.calc-key:active{transform:scale(.96);background:#2a3a63}
+.calc-op{color:#ffd166}
+.calc-eq{grid-row:span 2;height:auto;min-height:120px;background:#8f6600;border-color:#8f6600;color:#fff}
+.calc-eq:active{background:#7a5500}
+.calc-wide{grid-column:span 2}
 .toast{position:fixed;left:12px;right:84px;bottom:calc(env(safe-area-inset-bottom) + 20px);max-width:380px;background:#0f1931;border:1px solid #3a4f86;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.35;color:#e6ebf5;z-index:40;opacity:0;transform:translateY(8px);pointer-events:none;transition:all .2s}
 .toast.show{opacity:1;transform:none}
 .toast.ok{border-color:#22c55e}.toast.err{border-color:#e5484d}

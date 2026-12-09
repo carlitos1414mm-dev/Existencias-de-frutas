@@ -266,6 +266,7 @@
 </div>
 
 <button id="fab" class="fab" aria-label="Hablar">🎤</button>
+<button id="calc-fab" class="calc-fab" type="button" aria-label="Calculadora">🧮</button>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- MODALES -->
@@ -367,6 +368,40 @@
     <button class="btn" data-close>Cancelar</button>
   </div>
   <p class="mm mt">Signo: <b>−</b> = faltante, <b>+</b> = sobrante (ambos en rojo). Sin número = ✓ verde, está bien.</p>
+</div></div>
+
+<!-- MODAL: calculadora flotante (v3.7) -->
+<!-- Para cuando ya le agarró a una tarima: filas × camas (ej.: 8 × 5 = 40).
+     Es una calculadora aparte del teclado de revisión (ese es solo para
+     marcar filas OK / faltante / sobrante); nunca se abren las dos juntas. -->
+<div class="overlay" id="m-calc"><div class="modal calc-modal" role="dialog" aria-label="Calculadora">
+  <div class="calc-head">
+    <div class="mt1">Calculadora</div>
+    <button id="calc-close" class="calc-close" type="button" aria-label="Cerrar calculadora">✕</button>
+  </div>
+  <div id="calc-expr" class="calc-expr">&nbsp;</div>
+  <div id="calc-display" class="calc-display">0</div>
+  <div class="calc-grid mt">
+    <button class="calc-key calc-op" type="button" data-k="C">C</button>
+    <button class="calc-key calc-op" type="button" data-k="del" aria-label="Borrar último dígito">⌫</button>
+    <button class="calc-key calc-op" type="button" data-k="/">÷</button>
+    <button class="calc-key calc-op" type="button" data-k="*">×</button>
+    <button class="calc-key" type="button" data-k="7">7</button>
+    <button class="calc-key" type="button" data-k="8">8</button>
+    <button class="calc-key" type="button" data-k="9">9</button>
+    <button class="calc-key calc-op" type="button" data-k="-">−</button>
+    <button class="calc-key" type="button" data-k="4">4</button>
+    <button class="calc-key" type="button" data-k="5">5</button>
+    <button class="calc-key" type="button" data-k="6">6</button>
+    <button class="calc-key calc-op" type="button" data-k="+">+</button>
+    <button class="calc-key" type="button" data-k="1">1</button>
+    <button class="calc-key" type="button" data-k="2">2</button>
+    <button class="calc-key" type="button" data-k="3">3</button>
+    <button class="calc-key calc-eq" type="button" data-k="=">=</button>
+    <button class="calc-key calc-wide" type="button" data-k="0">0</button>
+    <button class="calc-key" type="button" data-k=".">.</button>
+  </div>
+  <p class="mm mt">Para una tarima: filas × camas. Ej.: 8 × 5 = 40.</p>
 </div></div>
 
 <script src="parser.js"></script>

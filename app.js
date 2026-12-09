@@ -383,6 +383,19 @@
   function bind() {
     $('#btn-mic').addEventListener('click', toggleMic);
     $('#fab').addEventListener('click', toggleMic);
+    // Calculadora flotante (v3.7): la bolita dorada abre la calculadora.
+    $('#calc-fab').addEventListener('click', openCalc);
+    $('#calc-close').addEventListener('click', closeCalc);
+    document.querySelectorAll('#m-calc .calc-key').forEach((b) => b.addEventListener('click', () => calcPress(b.dataset.k)));
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen('m-calc')) return;
+      if (/^[0-9.]$/.test(e.key)) { calcPress(e.key); }
+      else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') { e.preventDefault(); calcPress(e.key); }
+      else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcPress('='); }
+      else if (e.key === 'Backspace') { e.preventDefault(); calcPress('del'); }
+      else if (e.key === 'Escape') { closeCalc(); }
+      else if (e.key.toLowerCase() === 'c') { calcPress('C'); }
+    });
     $('#cont').checked = cont;
     $('#cont').addEventListener('change', (e) => { cont = e.target.checked; try { localStorage.setItem(CONT_KEY, cont ? '1' : '0'); } catch (x) { /* ignore */ } });
     const sendCmd = () => { const v = $('#cmd').value.trim(); if (!v) return; handleText(v, false); $('#cmd').value = ''; };
@@ -441,6 +454,86 @@
       closeAll(); $('#search').value = ''; addFruit(name, has ? pz : 0);
     });
   }
+
+  /* ---------- Calculadora flotante (v3.7) ---------- */
+  // Básica y aparte del teclado de revisión: esa es solo para marcar filas
+  // OK / faltante / sobrante. La calculadora es para cuando ya le agarró
+  // a una tarima: filas × camas (ej.: 8 × 5 = 40). Sin internet, sin
+  // guardar nada: al cerrar, la app queda como estaba (tabla y capturas
+  // intactas) y al volver a abrir empieza en 0.
+  const CALC_SYM = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+  let calcCur = '0', calcPrev = null, calcOp = null, calcWait = false, calcExpr = '';
+  const calcFmt = (n) => {
+    if (!isFinite(n) || isNaN(n)) return 'Error';
+    let r = Math.round(n * 1e10) / 1e10;
+    let s = String(r);
+    if (s.length > 12) s = Number(r).toPrecision(10).replace(/\.?0+$/, '');
+    return s;
+  };
+  function calcShow() {
+    const d = $('#calc-display'), e = $('#calc-expr');
+    if (d) d.textContent = calcCur;
+    if (e) e.textContent = calcExpr || ' ';
+  }
+  function calcCompute(a, op, b) {
+    switch (op) {
+      case '+': return a + b;
+      case '-': return a - b;
+      case '*': return a * b;
+      case '/': return b === 0 ? NaN : a / b;
+      default: return b;
+    }
+  }
+  function calcPress(k) {
+    if (calcCur === 'Error' && k !== 'C') calcCur = '0';
+    if (/^[0-9]$/.test(k)) {
+      if (calcWait) { calcCur = k; calcWait = false; }
+      else if (calcCur === '0') calcCur = k;
+      else if (calcCur.replace(/[^0-9]/g, '').length < 12) calcCur += k;
+    } else if (k === '.') {
+      if (calcWait) { calcCur = '0.'; calcWait = false; }
+      else if (!calcCur.includes('.')) calcCur += '.';
+    } else if (k === 'C') {
+      calcCur = '0'; calcPrev = null; calcOp = null; calcWait = false; calcExpr = '';
+    } else if (k === 'del') {
+      if (!calcWait) {
+        calcCur = calcCur.length > 1 ? calcCur.slice(0, -1) : '0';
+        if (calcCur === '-' || calcCur === '') calcCur = '0';
+      }
+    } else if (k === '+' || k === '-' || k === '*' || k === '/') {
+      if (calcOp && !calcWait && calcPrev !== null) {
+        calcPrev = parseFloat(calcFmt(calcCompute(calcPrev, calcOp, parseFloat(calcCur))));
+        calcCur = String(calcPrev);
+      } else {
+        calcPrev = parseFloat(calcCur);
+      }
+      calcOp = k; calcWait = true;
+      calcExpr = `${calcFmt(calcPrev)} ${CALC_SYM[k]}`;
+    } else if (k === '=') {
+      if (calcOp === null || calcPrev === null) return;
+      const b = parseFloat(calcCur);
+      const res = calcFmt(calcCompute(calcPrev, calcOp, b));
+      calcExpr = `${calcFmt(calcPrev)} ${CALC_SYM[calcOp]} ${calcFmt(b)} =`;
+      calcCur = res; calcPrev = null; calcOp = null; calcWait = true;
+    }
+    calcShow();
+  }
+  function openCalc() {
+    // Nunca junto con el teclado de revisión ni con otro modal: se cierra
+    // lo que esté abierto (una marca de revisión sin confirmar se descarta,
+    // la fila no cambia) y la calculadora abre sola.
+    closeAll();
+    calcCur = '0'; calcPrev = null; calcOp = null; calcWait = false; calcExpr = '';
+    calcShow();
+    openM('m-calc');
+  }
+  function closeCalc() { $('#m-calc').classList.remove('open'); }
+  window.__calc = {
+    open: openCalc, close: closeCalc, press: calcPress,
+    display: () => $('#calc-display') && $('#calc-display').textContent,
+    expr: () => $('#calc-expr') && $('#calc-expr').textContent,
+    isOpen: () => isOpen('m-calc'),
+  };
 
   /* ---------- Inicio ---------- */
   bind();
