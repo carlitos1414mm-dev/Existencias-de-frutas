@@ -80,10 +80,17 @@
     sel.innerHTML = names().map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
     sel.value = state.selected;
   }
+  /* v3.9: chip VERDE cuando la fruta ya está anotada hoy. "Hoy" es la
+     lista del día de la app: state.caps (lo que se ve en la tabla de
+     abajo), que solo se vacía con "Limpiar día". La marca es en vivo:
+     renderChips se vuelve a llamar en cada cambio de caps (guardar,
+     borrar de la tabla, limpiar día, captura por voz), así el chip
+     cambia de color sin recargar. */
+  function isSavedToday(n) { return n in state.caps; }
   function renderChips() {
     const q = P.norm($('#search').value);
     const list = names().filter((n) => !q || P.norm(n).includes(q));
-    $('#chips').innerHTML = list.map((n) => `<button class="chip${n === state.selected ? ' act' : ''}" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+    $('#chips').innerHTML = list.map((n) => `<button class="chip${n === state.selected ? ' act' : ''}${isSavedToday(n) ? ' saved' : ''}" data-n="${esc(n)}">${esc(n)}</button>`).join('');
     const act = $('#chips .act');
     if (act && act.scrollIntoView) act.scrollIntoView({ inline: 'center', block: 'nearest' });
   }
@@ -164,7 +171,7 @@
     const tot = draftTotal();
     if (tot < 0 || (tot === 0 && !hasDraftInput())) return false;
     state.caps[state.selected] = tot;
-    resetDraft(); persist(); renderEntry(); renderTable();
+    resetDraft(); persist(); renderEntry(); renderTable(); renderChips();
     return true;
   }
   function addFruit(name, pz) {
@@ -177,7 +184,7 @@
     setSelected(up);
     return up;
   }
-  function clearDay() { state.caps = {}; persist(); renderTable(); }
+  function clearDay() { state.caps = {}; persist(); renderTable(); renderChips(); }
 
   /* ---------- Exportar ---------- */
   function download(filename, blob) {
@@ -285,7 +292,7 @@
         return ok(`${it.name}: 1 tarima = ${it.pz} pz`);
       case 'delete':
         if (!(it.name in state.caps)) return err(`${it.name} no tiene captura`);
-        delete state.caps[it.name]; persist(); renderTable();
+        delete state.caps[it.name]; persist(); renderTable(); renderChips();
         return ok(`Borrado: ${it.name}`);
       case 'query': {
         const q = state.caps[it.name];
@@ -430,7 +437,7 @@
 
     $('#rows').addEventListener('click', (e) => {
       const b = e.target.closest('[data-del]'); if (!b) return;
-      delete state.caps[b.dataset.del]; persist(); renderTable();
+      delete state.caps[b.dataset.del]; persist(); renderTable(); renderChips();
     });
     $('#btn-txt').addEventListener('click', exportTxt);
     $('#btn-img').addEventListener('click', exportImg);

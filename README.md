@@ -85,6 +85,10 @@ El escaneo de v3 fallaba en el teléfono: mezclaba códigos y números de renglo
 - **Canto del gallo al abrir:** al arrancar el splash suena un canto de gallo (kikirikí) de 2 s, a **volumen moderado (0.5)** — se escucha claro, sin ser estridente — y no se repite (una sola vez, sin loop). El sonido va embebido en la app (`gallo-crow.js`, base64), así que suena sin internet. **Límite del navegador:** los navegadores, sobre todo en el teléfono, suelen bloquear el audio con sonido hasta el primer toque; por eso la app lo intenta al abrir y, si lo bloquean, suena con el **primer toque** en cualquier parte (o al tocar el splash para saltarlo). Arriba a la derecha del splash hay un botón **🔊** para repetir el canto. Si el audio falla, la app abre normal.
 - **Crédito del canto:** "Rooster crowing" de Filo gèn', Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Rooster_crowing.ogg), licencia **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0), recortado a 2.0 s. (La opción CC0 de SFXMint no se pudo descargar sin clave de API, por eso se usó esta grabación libre con atribución.)
 
+## v3.9 — Chip verde: fruta ya anotada hoy
+
+En la pestaña Existencias, los chips de frutas bajo el selector ahora se ponen **en verde (con ✓)** cuando esa fruta ya está anotada en la lista del día: así se ve de un vistazo cuáles ya anotó y cuáles faltan. Si la fruta está seleccionada y ya guardada, el chip sigue verde con borde blanco. Al borrarla de la lista del día o al limpiar el día, el chip vuelve a su color normal. Solo cuenta la lista del día (se vacía con "Limpiar día").
+
 ## v3.8 — Gallo dorado nuevo en la calculadora
 
 Carlos mandó una ilustración de un gallo dorado sobre fondo negro y pidió dos cosas: que se vea el gallo a través de los botones de la calculadora, y que ese mismo gallo sea el icono de la bolita flotante.
