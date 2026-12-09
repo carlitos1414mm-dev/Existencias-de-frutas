@@ -29,6 +29,7 @@
   <div id="splash-gallo"><span class="gallo-shadow"></span><span class="gallo-sprite"></span></div>
   <button id="splash-sound" type="button" aria-label="Repetir el canto del gallo">🔊</button>
 </div>
+<script src="gallo-dorado.js"></script>
 <script src="gallo-crow.js"></script>
 <script>
 (function () {
@@ -266,7 +267,7 @@
 </div>
 
 <button id="fab" class="fab" aria-label="Hablar">🎤</button>
-<button id="calc-fab" class="calc-fab" type="button" aria-label="Calculadora">🧮</button>
+<button id="calc-fab" class="calc-fab" type="button" aria-label="Calculadora"></button>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- MODALES -->
@@ -370,10 +371,12 @@
   <p class="mm mt">Signo: <b>−</b> = faltante, <b>+</b> = sobrante (ambos en rojo). Sin número = ✓ verde, está bien.</p>
 </div></div>
 
-<!-- MODAL: calculadora flotante (v3.7) -->
+<!-- MODAL: calculadora flotante (v3.7, fondo de gallo dorado en v3.8) -->
 <!-- Para cuando ya le agarró a una tarima: filas × camas (ej.: 8 × 5 = 40).
      Es una calculadora aparte del teclado de revisión (ese es solo para
-     marcar filas OK / faltante / sobrante); nunca se abren las dos juntas. -->
+     marcar filas OK / faltante / sobrante); nunca se abren las dos juntas.
+     v3.8: el fondo es el gallo dorado que mandó Carlos (gallo-dorado.js)
+     y los botones son semitransparentes para que el gallo se vea. -->
 <div class="overlay" id="m-calc"><div class="modal calc-modal" role="dialog" aria-label="Calculadora">
   <div class="calc-head">
     <div class="mt1">Calculadora</div>

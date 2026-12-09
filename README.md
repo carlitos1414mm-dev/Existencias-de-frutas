@@ -85,6 +85,16 @@ El escaneo de v3 fallaba en el teléfono: mezclaba códigos y números de renglo
 - **Canto del gallo al abrir:** al arrancar el splash suena un canto de gallo (kikirikí) de 2 s, a **volumen moderado (0.5)** — se escucha claro, sin ser estridente — y no se repite (una sola vez, sin loop). El sonido va embebido en la app (`gallo-crow.js`, base64), así que suena sin internet. **Límite del navegador:** los navegadores, sobre todo en el teléfono, suelen bloquear el audio con sonido hasta el primer toque; por eso la app lo intenta al abrir y, si lo bloquean, suena con el **primer toque** en cualquier parte (o al tocar el splash para saltarlo). Arriba a la derecha del splash hay un botón **🔊** para repetir el canto. Si el audio falla, la app abre normal.
 - **Crédito del canto:** "Rooster crowing" de Filo gèn', Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Rooster_crowing.ogg), licencia **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0), recortado a 2.0 s. (La opción CC0 de SFXMint no se pudo descargar sin clave de API, por eso se usó esta grabación libre con atribución.)
 
+## v3.8 — Gallo dorado nuevo en la calculadora
+
+Carlos mandó una ilustración de un gallo dorado sobre fondo negro y pidió dos cosas: que se vea el gallo a través de los botones de la calculadora, y que ese mismo gallo sea el icono de la bolita flotante.
+
+- **Fondo de la calculadora:** el gallo dorado nuevo, grande y centrado en el panel. El fondo negro de la imagen se volvió transparente (el negro era negro puro, así que el dorado quedó limpio), y va embebido en base64 en `gallo-dorado.js` (126 KB de PNG, como el canto en `gallo-crow.js`), sin subir ningún binario al repo. Ya no se usa la marca de agua del gallo negro del splash.
+- **Botones más transparentes:** los botones de la calculadora ahora son semitransparentes (`rgba(255,255,255,.16)`, borde `rgba(255,255,255,.38)`), para que el gallo se vea a través de ellos y entre ellos. Los dígitos siguen leyéndose porque llevan sombra negra y la pantalla del resultado lleva fondo casi sólido. El botón `=` lleva dorado semitransparente (`rgba(143,102,0,.55)`).
+- **Icono de la bolita:** la bolita flotante ya no es el emoji 🧮 — es el mismo gallo dorado sobre fondo negro, en el círculo de 58 px, así se reconoce a simple vista.
+
+Lo demás no cambia: solo las 4 operaciones, C, ⌫ y la ✕ para cerrar; al cerrar, la tabla escaneada queda intacta.
+
 ## v3.7 — Calculadora flotante
 
 **Nota sobre el número:** una segunda opinión mandó aparte un ZIP también llamado "v3.7" para mejorar el escaneo, pero esa versión **no se subió** (medida en el navegador salió peor que la v3.6: 33 de 55 renglones bien contra 42, con 6 errores en silencio) y quedó guardada aparte como `existencias-frutas-v3-7-recibida.zip`. Esta v3.7, la que sí va en vivo, es la de la calculadora.

@@ -97,43 +97,38 @@ input:checked~.knob::after{transform:translateX(14px)}
    z-index 70: queda por encima de los modales (teclado de revisión, 50)
    para que siempre se le pueda picar; al abrir, la calculadora cierra
    cualquier modal que esté abierto, así nunca hay dos a la vez. */
-.calc-fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 86px);width:58px;height:58px;border-radius:50%;border:1px solid #d9c27a;background:#8f6600;color:#fff;font-size:26px;line-height:1;z-index:70;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+/* v3.8: la bolita ya no es el emoji 🧮 — es el gallo dorado que mandó
+   Carlos (gallo-dorado.js, base64). Fondo negro para que el dorado
+   resalte, como en la imagen original; el gallo se ve entero en el
+   círculo de 58 px. */
+.calc-fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 86px);width:58px;height:58px;border-radius:50%;border:1px solid #d9c27a;background-color:#000;background-image:var(--gallo-dorado,none);background-size:cover;background-position:center;background-repeat:no-repeat;z-index:70;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 .calc-fab:active{transform:scale(.94)}
 #m-calc{z-index:60}
-.calc-modal{max-width:340px;position:relative;overflow:hidden}
-/* Gallo dorado de fondo (v3.7): el mismo gallo negro del splash
-   (gallo-sprite.png) como marca de agua, teñido de dorado. El sprite es
-   negro sobre transparente, así que no se tiñe con un filtro (el negro
-   queda negro): se usa como MÁSCARA y detrás va el dorado — la forma del
-   gallo queda en dorado. Sutil (opacidad .16) y siempre detrás de los
-   botones y la pantalla, que van por encima (z-index 1) y con su propio
-   fondo, para que los números se lean igual que antes. */
+.calc-modal{max-width:340px;position:relative;overflow:hidden;background:#0e1830}
+/* Gallo dorado de fondo (v3.8): ya no es la marca de agua del gallo
+   negro del splash — es la ilustración dorada que mandó Carlos
+   (gallo-dorado.js, base64, fondo negro vuelto transparente). El gallo
+   va grande y centrado en el panel, detrás de todo (z-index 0); los
+   botones son semitransparentes para que se vea a través de ellos.
+   La pantalla lleva fondo casi sólido para que el resultado se lea
+   siempre, y los dígitos llevan sombra negra para no perderse sobre
+   el dorado. */
 .calc-modal::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  /* Dorado vivo (#e0a800) y no el dorado oscuro del texto (#8f6600):
-     con el dorado oscuro sobre el azul marino del panel el gallo se veía
-     café y apenas se distinguía; con este dorado sí se lee dorado. */
-  background:linear-gradient(rgba(224,168,0,1),rgba(224,168,0,1));
-  -webkit-mask-image:url('gallo-sprite.png');mask-image:url('gallo-sprite.png');
-  -webkit-mask-size:auto 300px;mask-size:auto 300px;
-  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-  /* Un solo cuadro del gallo, centrado: la tira mide 12 cuadros y con
-     50% 50% el gallo quedaba partido por la mitad en el centro del panel.
-     Un cuadro a 300px de alto mide ~296px de ancho; en un panel de 340px
-     el desplazamiento para centrarlo es (340-296)/2 = 22px. */
-  -webkit-mask-position:22px 50%;mask-position:22px 50%;
-  opacity:.30}
+  background-image:var(--gallo-dorado,none);
+  background-size:contain;background-position:center;background-repeat:no-repeat}
 .calc-modal>*{position:relative;z-index:1}
 .calc-head{display:flex;align-items:center;justify-content:space-between}
-.calc-close{width:40px;height:40px;border:1px solid var(--line);background:var(--field);color:#fff;border-radius:50%;font-size:18px;line-height:1;flex:none}
+.calc-close{width:40px;height:40px;border:1px solid rgba(255,255,255,.4);background:rgba(17,26,46,.75);color:#fff;border-radius:50%;font-size:18px;line-height:1;flex:none;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .calc-close:active{transform:scale(.94)}
-.calc-expr{margin-top:8px;text-align:right;font-size:13px;color:var(--mut);min-height:18px;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.calc-display{margin-top:2px;background:var(--field);border:1px solid var(--line);border-radius:12px;text-align:right;font-size:40px;font-weight:800;padding:8px 12px;color:#fff;font-variant-numeric:tabular-nums;min-height:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.calc-expr{margin-top:8px;text-align:right;font-size:13px;color:#c7d0e6;min-height:18px;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+.calc-display{margin-top:2px;background:rgba(17,26,46,.94);border:1px solid var(--line);border-radius:12px;text-align:right;font-size:40px;font-weight:800;padding:8px 12px;color:#fff;font-variant-numeric:tabular-nums;min-height:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.calc-key{height:56px;border:1px solid var(--line);background:var(--btn);color:#fff;border-radius:12px;font-size:24px;font-weight:700}
-.calc-key:active{transform:scale(.96);background:#2a3a63}
+.calc-key{height:56px;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.16);color:#fff;border-radius:12px;font-size:24px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9)}
+.calc-key:active{transform:scale(.96);background:rgba(255,255,255,.34)}
 .calc-op{color:#ffd166}
-.calc-eq{grid-row:span 2;height:auto;min-height:120px;background:#8f6600;border-color:#8f6600;color:#fff}
-.calc-eq:active{background:#7a5500}
+.calc-eq{grid-row:span 2;height:auto;min-height:120px;background:rgba(143,102,0,.55);border-color:rgba(224,168,0,.8);color:#fff}
+.calc-eq:active{background:rgba(122,85,0,.7)}
+.calc-modal .mm{background:rgba(12,18,29,.72);border-radius:6px;padding:3px 8px}
 .calc-wide{grid-column:span 2}
 .toast{position:fixed;left:12px;right:84px;bottom:calc(env(safe-area-inset-bottom) + 20px);max-width:380px;background:#0f1931;border:1px solid #3a4f86;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.35;color:#e6ebf5;z-index:40;opacity:0;transform:translateY(8px);pointer-events:none;transition:all .2s}
 .toast.show{opacity:1;transform:none}
