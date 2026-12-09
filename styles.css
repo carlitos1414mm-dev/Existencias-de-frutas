@@ -100,7 +100,29 @@ input:checked~.knob::after{transform:translateX(14px)}
 .calc-fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 86px);width:58px;height:58px;border-radius:50%;border:1px solid #d9c27a;background:#8f6600;color:#fff;font-size:26px;line-height:1;z-index:70;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 .calc-fab:active{transform:scale(.94)}
 #m-calc{z-index:60}
-.calc-modal{max-width:340px}
+.calc-modal{max-width:340px;position:relative;overflow:hidden}
+/* Gallo dorado de fondo (v3.7): el mismo gallo negro del splash
+   (gallo-sprite.png) como marca de agua, teñido de dorado. El sprite es
+   negro sobre transparente, así que no se tiñe con un filtro (el negro
+   queda negro): se usa como MÁSCARA y detrás va el dorado — la forma del
+   gallo queda en dorado. Sutil (opacidad .16) y siempre detrás de los
+   botones y la pantalla, que van por encima (z-index 1) y con su propio
+   fondo, para que los números se lean igual que antes. */
+.calc-modal::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  /* Dorado vivo (#e0a800) y no el dorado oscuro del texto (#8f6600):
+     con el dorado oscuro sobre el azul marino del panel el gallo se veía
+     café y apenas se distinguía; con este dorado sí se lee dorado. */
+  background:linear-gradient(rgba(224,168,0,1),rgba(224,168,0,1));
+  -webkit-mask-image:url('gallo-sprite.png');mask-image:url('gallo-sprite.png');
+  -webkit-mask-size:auto 300px;mask-size:auto 300px;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  /* Un solo cuadro del gallo, centrado: la tira mide 12 cuadros y con
+     50% 50% el gallo quedaba partido por la mitad en el centro del panel.
+     Un cuadro a 300px de alto mide ~296px de ancho; en un panel de 340px
+     el desplazamiento para centrarlo es (340-296)/2 = 22px. */
+  -webkit-mask-position:22px 50%;mask-position:22px 50%;
+  opacity:.30}
+.calc-modal>*{position:relative;z-index:1}
 .calc-head{display:flex;align-items:center;justify-content:space-between}
 .calc-close{width:40px;height:40px;border:1px solid var(--line);background:var(--field);color:#fff;border-radius:50%;font-size:18px;line-height:1;flex:none}
 .calc-close:active{transform:scale(.94)}
