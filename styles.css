@@ -138,6 +138,7 @@ input:checked~.knob::after{transform:translateX(14px)}
 .calc-eq:active{background:rgba(122,85,0,.7)}
 .calc-modal .mm{background:rgba(12,18,29,.72);border-radius:6px;padding:3px 8px}
 .calc-wide{grid-column:span 2}
+.calc-use{width:100%;margin-top:10px;height:48px;font-size:16px}
 .toast{position:fixed;left:12px;right:84px;bottom:calc(env(safe-area-inset-bottom) + 20px);max-width:380px;background:#0f1931;border:1px solid #3a4f86;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.35;color:#e6ebf5;z-index:40;opacity:0;transform:translateY(8px);pointer-events:none;transition:all .2s}
 .toast.show{opacity:1;transform:none}
 .toast.ok{border-color:#22c55e}.toast.err{border-color:#e5484d}

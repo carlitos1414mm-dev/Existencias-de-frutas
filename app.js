@@ -393,6 +393,7 @@
     // Calculadora flotante (v3.7): la bolita dorada abre la calculadora.
     $('#calc-fab').addEventListener('click', openCalc);
     $('#calc-close').addEventListener('click', closeCalc);
+    $('#calc-use').addEventListener('click', calcUse);
     document.querySelectorAll('#m-calc .calc-key').forEach((b) => b.addEventListener('click', () => calcPress(b.dataset.k)));
     document.addEventListener('keydown', (e) => {
       if (!isOpen('m-calc')) return;
@@ -535,8 +536,24 @@
     openM('m-calc');
   }
   function closeCalc() { $('#m-calc').classList.remove('open'); }
+  function calcUse() {
+    // Si quedó una operación a medias (ej.: 8 × 5 sin =), se resuelve primero.
+    if (calcOp !== null && calcPrev !== null && !calcWait) calcPress('=');
+    const v = Math.round(parseFloat(calcCur));
+    if (calcCur === 'Error' || !isFinite(v) || v < 0) { toast('Ese resultado no se puede usar en Pz', 'err'); return; }
+    // El número cae en Pz sueltas de la fruta seleccionada; si estaba en
+    // Fill Rate se cambia a Existencias para que se vea dónde quedó.
+    if (window.__fillrate && window.__fillrate.switchTab) window.__fillrate.switchTab('existencias');
+    closeCalc();
+    const inp = $('#in-loose');
+    if (!inp) return;
+    draft.loose = String(v);
+    inp.value = String(v);
+    updateDraftUI();
+    toast(`${v} pz en Pz sueltas`, 'ok');
+  }
   window.__calc = {
-    open: openCalc, close: closeCalc, press: calcPress,
+    open: openCalc, close: closeCalc, press: calcPress, use: calcUse,
     display: () => $('#calc-display') && $('#calc-display').textContent,
     expr: () => $('#calc-expr') && $('#calc-expr').textContent,
     isOpen: () => isOpen('m-calc'),
