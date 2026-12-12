@@ -219,7 +219,10 @@
     x.fillStyle = '#2e2e2e'; x.fillRect(0, top, W, 32);
     x.fillStyle = '#fff'; x.font = `700 11px ${FONT}`;
     x.textAlign = 'left'; x.fillText('DESCRIPCION', 16, top + 17);
-    x.textAlign = 'right'; x.fillText('CANTIDAD', W - 16, top + 17);
+    // v3.11: cantidad centrada en su columna (como en la app de Área 1),
+    // en el encabezado y en cada renglón, para que se vea de un vistazo.
+    const qtyCx = split + (W - split) / 2;
+    x.textAlign = 'center'; x.fillText('CANTIDAD', qtyCx, top + 17);
     x.strokeStyle = '#000'; x.lineWidth = 0.6;
     const line = (x1, y1, x2, y2) => { x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); };
     if (!rows.length) {
@@ -233,8 +236,8 @@
       x.fillStyle = '#000'; x.font = `400 12px ${FONT}`; x.textAlign = 'left';
       let n = r.name; if (n.length > 46) n = n.slice(0, 44) + '…';
       x.fillText(n, 16, y + 18);
-      x.textAlign = 'right'; x.font = `600 12px ${FONT}`;
-      x.fillText(String(r.qty), W - 16, y + 18);
+      x.textAlign = 'center'; x.font = `800 15px ${FONT}`;
+      x.fillText(String(r.qty), qtyCx, y + 18);
     });
     return cv;
   }

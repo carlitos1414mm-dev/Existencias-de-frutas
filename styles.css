@@ -84,11 +84,15 @@ input:checked~.knob::after{transform:translateX(14px)}
 .sh-head{display:grid;grid-template-columns:1fr 112px;background:#2e2e2e;color:#fff;font-size:10px;font-weight:700;letter-spacing:.06em}
 .sh-head>div{padding:7px 12px}
 .sh-head>div:first-child{border-right:1px solid #000}
-.r{text-align:right}
+/* v3.11: cantidad CENTRADA y remarcada (como en la app de Área 1):
+   el número va al centro de su columna, en negrita y más grande que
+   la descripción, para que sea lo primero que se vea. La × va
+   absoluta a la derecha para no empujar el número ni taparlo. */
+.r{text-align:center}
 .sr{display:grid;grid-template-columns:1fr 112px;align-items:center;border-top:1px solid #000;color:#000;font-size:12px;line-height:1.25}
 .sr .n{border-right:1px solid #000;padding:9px 12px;font-weight:500}
-.sr .q{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:9px 8px;font-weight:600;font-variant-numeric:tabular-nums}
-.sr .q button{width:20px;height:20px;border:0;border-radius:4px;background:none;color:rgba(0,0,0,.4);font-size:13px;line-height:1;padding:0}
+.sr .q{position:relative;display:flex;justify-content:center;align-items:center;text-align:center;padding:9px 28px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.sr .q button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:20px;height:20px;border:0;border-radius:4px;background:none;color:rgba(0,0,0,.4);font-size:13px;line-height:1;padding:0}
 .sr .q button:active{background:rgba(0,0,0,.1);color:#000}
 .sr.empty .n,.sr.empty .q{color:#9a9a9a;padding:12px}
 
